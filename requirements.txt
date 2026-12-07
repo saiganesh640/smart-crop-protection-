@@ -1,0 +1,37 @@
+
+torch
+torchvision
+timm
+fastapi
+uvicorn
+python-multipart
+Pillow
+numpy
+pandas
+scikit-learn
+matplotlib
+
+# Deep Learning Framework
+torch
+torchvision
+timm
+
+# Image Processing
+Pillow
+
+# Backend API
+fastapi
+uvicorn[standard]
+python-multipart
+
+# Data Processing
+numpy
+pandas
+scikit-learn
+
+# Visualization
+matplotlib
+seaborn
+
+# Utilities
+tqdm
