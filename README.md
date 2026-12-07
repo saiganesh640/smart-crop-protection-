@@ -1,6 +1,8 @@
-# PlantCare AI – Plant Disease Detection System
+# PlantCare AI – Smart Crop Protection
 
-An AI-powered web application that detects plant diseases from leaf images using Deep Learning. The system uses a **DINOv2 feature extractor with an MLP classifier**, integrated with a React frontend, FastAPI backend and PostgreSQL database.
+A deep learning-based plant disease detection system using **DINOv2 (ViT-S/14)** to extract visual features from leaf images and classify them into different plant disease categories.
+
+PlantCare AI is an AI-powered web application that detects plant diseases from leaf images using a DINOv2 feature extractor with an MLP classifier, integrated with a React frontend, FastAPI backend, and PostgreSQL database.
 
 ## Project Overview
 
@@ -40,40 +42,62 @@ PlantCare AI analyzes uploaded leaf images and predicts the corresponding plant 
 ## Project Structure
 
 ```text
-plant-disease-detection/
+smart-crop-protection-main/
 │
 ├── app.py
 ├── predict.py
-├── plantcare.db
-├── .env
+├── count_dataset.py
+├── requirements.txt
 ├── .gitignore
+├── README.md
+├── output.png
 │
 ├── models/
 │   └── plant_disease_model.pth
 │
 ├── notebooks/
-│   └── plant_disease_dinov2.ipynb
-│
-├── data/
-│   └── processed/
+│   ├── plant_disease_dinov2.ipynb
+│   └── outputs/
+│       ├── class_distribution.csv
+│       ├── class_performance.csv
+│       ├── class_summary.csv
+│       ├── dataset_manifest.csv
+│       ├── train.csv
+│       ├── validation.csv
+│       ├── test.csv
+│       └── weak_class_errors.csv
 │
 ├── plantcare-frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── assets/
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   ├── index.css
-│   │   └── main.jsx
+│   ├── index.html
 │   ├── package.json
-│   └── vite.config.js
+│   ├── package-lock.json
+│   ├── vite.config.js
+│   └── src/
+│       ├── App.jsx
+│       ├── App.css
+│       ├── Auth.jsx
+│       ├── DatabasePage.jsx
+│       ├── Icons.jsx
+│       ├── Extra.css
+│       ├── Pro.css
+│       ├── index.css
+│       └── main.jsx
 │
-└── venv/
+└── src/
+    ├── analyze_errors.py
+    ├── check_class_balance.py
+    ├── check_leakage.py
+    ├── evaluate.py
+    ├── evaluate_weighted.py
+    ├── inspect_dataset.py
+    ├── preprocess.py
+    ├── train.py
+    └── visualize_errors.py
 ```
 
 ## Technologies Used
 
-**Machine Learning & Deep Learning**
+### Machine Learning & Deep Learning
 - Python
 - PyTorch
 - DINOv2
@@ -81,24 +105,24 @@ plant-disease-detection/
 - Torchvision
 - Scikit-learn
 
-**Backend**
+### Backend
 - FastAPI
 - Uvicorn
 - Python
 - SQLAlchemy / Psycopg-compatible PostgreSQL connectivity
 
-**Frontend**
+### Frontend
 - React.js
 - JavaScript
 - HTML
 - CSS
 - Vite
 
-**Database**
+### Database
 - PostgreSQL
 - pgAdmin 4
 
-**Data Processing**
+### Data Processing
 - NumPy
 - Pandas
 - Pillow
@@ -109,9 +133,9 @@ plant-disease-detection/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/saiganesh640/plant-disease-detection.git
+git clone https://github.com/saiganesh640/smart-crop-protection-main.git
 
-cd plant-disease-detection
+cd smart-crop-protection-main
 ```
 
 ### 2. Create a Virtual Environment
@@ -134,12 +158,6 @@ python -m venv venv
 venv\Scripts\activate.bat
 ```
 
-After activation, your terminal should display:
-
-```text
-(venv)
-```
-
 ### 4. Install Backend Dependencies
 
 With the virtual environment activated:
@@ -147,12 +165,18 @@ With the virtual environment activated:
 ```bash
 python -m pip install --upgrade pip
 
-pip install fastapi uvicorn python-multipart pillow python-dotenv "psycopg[binary]" torch torchvision
+pip install -r requirements.txt
 ```
 
-Install any additional packages required by your model and prediction code.
+### 5. Download the Dataset
 
-### 5. Configure PostgreSQL
+The company dataset is not included in this public repository.
+
+**Dataset Download:** [Insert authorized dataset download link here]
+
+After downloading, extract the dataset into the `dataset/` directory in the project root.
+
+### 6. Configure PostgreSQL
 
 Install PostgreSQL and pgAdmin 4.
 
@@ -185,7 +209,7 @@ CREATE INDEX idx_sessions_token
 ON sessions(token_hash);
 ```
 
-### 6. Configure Environment Variables
+### 7. Configure Environment Variables
 
 Create a `.env` file in the project root:
 
@@ -201,7 +225,7 @@ Replace the password with your own PostgreSQL password.
 
 **Important:** Never upload your `.env` file or database credentials to GitHub.
 
-### 7. Start the FastAPI Backend
+### 8. Start the FastAPI Backend
 
 From the project root, with the virtual environment activated:
 
@@ -217,7 +241,7 @@ API Documentation:
 
 http://127.0.0.1:8000/docs
 
-### 8. Start the React Frontend
+### 9. Start the React Frontend
 
 Open another terminal:
 
@@ -257,16 +281,16 @@ http://localhost:5173
 9. Sending leaf images from React to FastAPI.
 10. Displaying disease predictions and confidence scores.
 
-## Dataset
+## Dataset Information
 
-The project uses a dataset containing:
+The project dataset contains:
 
 - 144,751 valid leaf images.
 - 215 disease and healthy-condition classes.
-- Training, validation and testing splits.
+- Training, validation, and testing splits.
 - No corrupted images detected in the recorded dataset inspection.
 
-The dataset is not included in the public repository. Obtain the authorized dataset separately.
+The dataset is excluded from this repository because it contains company data. It must be obtained separately through the authorized download link.
 
 ## Future Improvements
 
@@ -278,6 +302,6 @@ The dataset is not included in the public repository. Obtain the authorized data
 
 ## Project Status
 
-**Machine learning model trained and evaluated. FastAPI backend, PostgreSQL authentication and React frontend integrated.**
+**Machine learning model trained and evaluated. FastAPI backend, PostgreSQL authentication, and React frontend integrated.**
 
-PlantCare AI combines Deep Learning, computer vision, REST API development, database management and frontend engineering to deliver an end-to-end plant disease detection application.
+PlantCare AI combines Deep Learning, computer vision, REST API development, database management, and frontend engineering to deliver an end-to-end plant disease detection application.
