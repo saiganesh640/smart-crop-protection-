@@ -4,6 +4,8 @@ An ML-based plant disease detection system that uses the **DINOv2 (ViT-S/14) mod
 
 live link : https://plantcare-frontend-rho.vercel.app
 
+backend : https://smart-crop-protection-production.up.railway.app?utm_source=chatgpt.com
+
 ## Project Features
 
 - Upload plant leaf images for disease detection
