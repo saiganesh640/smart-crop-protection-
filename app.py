@@ -1,216 +1,164 @@
 
-import os
+from pathlib import Path
+import sqlite3
 import hashlib
 import secrets
 import tempfile
-from pathlib import Path
+import os
 
-import psycopg
-from psycopg.rows import dict_row
-from dotenv import load_dotenv
-
-from fastapi import FastAPI, HTTPException, Header, UploadFile, File
+from fastapi import FastAPI, UploadFile, File, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel
 
 from predict import predict_image
 
-
-# --------------------------------------------------
-# CONFIGURATION
-# --------------------------------------------------
-
 BASE_DIR = Path(__file__).resolve().parent
+DB_PATH = BASE_DIR / "plantcare.db"
 
-load_dotenv(BASE_DIR / ".env")
-
-DB_CONFIG = {
-    "host": os.getenv("DB_HOST", "localhost"),
-    "port": os.getenv("DB_PORT", "5432"),
-    "dbname": os.getenv("DB_NAME", "plantcare_db"),
-    "user": os.getenv("DB_USER", "postgres"),
-    "password": os.getenv("DB_PASSWORD"),
-}
-
-app = FastAPI(title="PlantCare AI API")
-
-
-# --------------------------------------------------
-# CORS
-# --------------------------------------------------
+app = FastAPI(title="PlantCare AI")
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
     allow_credentials=True,
     allow_methods=["*"],
-    allow_headers=["*"],
+    allow_headers=["*"]
 )
 
 
-# --------------------------------------------------
-# POSTGRESQL CONNECTION
-# --------------------------------------------------
-
+# connect to the database
 def get_db():
-    return psycopg.connect(
-        **DB_CONFIG,
-        row_factory=dict_row
-    )
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
 
 
-# --------------------------------------------------
-# PASSWORD SECURITY
-# --------------------------------------------------
+# create the user and session tables if they do not exist
+with get_db() as conn:
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            salt TEXT NOT NULL
+        )
+    """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS sessions (
+            token_hash TEXT PRIMARY KEY,
+            user_id INTEGER NOT NULL
+        )
+    """)
 
+
+class AuthRequest(BaseModel):
+    name: str = ""
+    email: str
+    password: str
+
+
+# hash passwords before storing them
 def hash_password(password, salt):
     return hashlib.pbkdf2_hmac(
         "sha256",
-        password.encode("utf-8"),
+        password.encode(),
         bytes.fromhex(salt),
         200000
     ).hex()
 
 
-# --------------------------------------------------
-# SESSION MANAGEMENT
-# --------------------------------------------------
-
+# create a session after login or signup
 def create_session(user_id):
     token = secrets.token_urlsafe(32)
     token_hash = hashlib.sha256(token.encode()).hexdigest()
 
     with get_db() as conn:
         conn.execute(
-            """
-            INSERT INTO sessions (token_hash, user_id)
-            VALUES (%s, %s)
-            """,
+            "INSERT INTO sessions VALUES (?, ?)",
             (token_hash, user_id)
         )
 
     return token
 
 
+# check whether the session token belongs to a logged-in user
 def current_user(authorization):
     if not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(
-            status_code=401,
-            detail="Not authenticated"
-        )
+        raise HTTPException(status_code=401, detail="Login required")
 
     token = authorization.split(" ", 1)[1]
     token_hash = hashlib.sha256(token.encode()).hexdigest()
 
     with get_db() as conn:
-        user = conn.execute(
-            """
-            SELECT u.id, u.name, u.email
-            FROM users u
-            JOIN sessions s ON s.user_id = u.id
-            WHERE s.token_hash = %s
-            """,
-            (token_hash,)
-        ).fetchone()
+        user = conn.execute("""
+            SELECT users.id, users.name, users.email
+            FROM sessions
+            JOIN users ON users.id = sessions.user_id
+            WHERE sessions.token_hash = ?
+        """, (token_hash,)).fetchone()
 
     if not user:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid or expired session"
-        )
+        raise HTTPException(status_code=401, detail="Invalid session")
 
-    return user
+    return dict(user)
 
 
-# --------------------------------------------------
-# AUTHENTICATION MODEL
-# --------------------------------------------------
-
-class AuthRequest(BaseModel):
-    name: str = ""
-    email: EmailStr
-    password: str
-
-
-# --------------------------------------------------
-# SIGNUP
-# --------------------------------------------------
-
+# register a new user
 @app.post("/auth/signup")
 def signup(data: AuthRequest):
+    name = data.name.strip()
+    email = data.email.lower().strip()
+
+    if not name or len(data.password) < 6:
+        raise HTTPException(
+            status_code=400,
+            detail="Enter your name and password of at least 6 characters"
+        )
 
     salt = secrets.token_hex(16)
     password_hash = hash_password(data.password, salt)
 
     try:
         with get_db() as conn:
-            user = conn.execute(
-                """
-                INSERT INTO users
-                    (name, email, password_hash, salt)
-                VALUES (%s, %s, %s, %s)
-                ON CONFLICT (email) DO NOTHING
-                RETURNING id, name, email
-                """,
-                (data.name, data.email, password_hash, salt)
-            ).fetchone()
+            cursor = conn.execute("""
+                INSERT INTO users (name, email, password_hash, salt)
+                VALUES (?, ?, ?, ?)
+            """, (name, email, password_hash, salt))
+            user_id = cursor.lastrowid
 
-    except psycopg.Error:
-        raise HTTPException(
-            status_code=500,
-            detail="Database error during signup"
-        )
+    except sqlite3.IntegrityError:
+        raise HTTPException(status_code=409, detail="Email already registered")
 
-    if not user:
-        raise HTTPException(
-            status_code=409,
-            detail="Email already registered"
-        )
-
-    token = create_session(user["id"])
+    token = create_session(user_id)
 
     return {
         "token": token,
-        "user": user
+        "user": {
+            "id": user_id,
+            "name": name,
+            "email": email
+        }
     }
 
 
-# --------------------------------------------------
-# LOGIN
-# --------------------------------------------------
-
+# log in an existing user
 @app.post("/auth/login")
 def login(data: AuthRequest):
+    email = data.email.lower().strip()
 
     with get_db() as conn:
         user = conn.execute(
-            """
-            SELECT id, name, email, password_hash, salt
-            FROM users
-            WHERE email = %s
-            """,
-            (data.email,)
+            "SELECT * FROM users WHERE email = ?", (email,)
         ).fetchone()
 
     if not user:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid email or password"
-        )
+        raise HTTPException(status_code=401, detail="Invalid email or password")
 
-    entered_hash = hash_password(
-        data.password,
-        user["salt"]
-    )
+    password_hash = hash_password(data.password, user["salt"])
 
-    if not secrets.compare_digest(
-        entered_hash,
-        user["password_hash"]
-    ):
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid email or password"
-        )
+    if not secrets.compare_digest(password_hash, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid email or password")
 
     token = create_session(user["id"])
 
@@ -224,118 +172,59 @@ def login(data: AuthRequest):
     }
 
 
-# --------------------------------------------------
-# CURRENT USER
-# --------------------------------------------------
-
+# get the details of the logged-in user
 @app.get("/auth/me")
-def get_current_user(
-    authorization: str = Header(None)
-):
-    user = current_user(authorization)
-
-    return {"user": user}
+def me(authorization: str = Header(None)):
+    return {"user": current_user(authorization)}
 
 
-# --------------------------------------------------
-# LOGOUT
-# --------------------------------------------------
-
+# remove the session when the user logs out
 @app.post("/auth/logout")
-def logout(
-    authorization: str = Header(None)
-):
+def logout(authorization: str = Header(None)):
+    if authorization and authorization.startswith("Bearer "):
+        token = authorization.split(" ", 1)[1]
+        token_hash = hashlib.sha256(token.encode()).hexdigest()
 
-    if not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(
-            status_code=401,
-            detail="Not authenticated"
-        )
+        with get_db() as conn:
+            conn.execute(
+                "DELETE FROM sessions WHERE token_hash = ?",
+                (token_hash,)
+            )
 
-    token = authorization.split(" ", 1)[1]
-    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    return {"message": "Logged out"}
 
-    with get_db() as conn:
-        conn.execute(
-            """
-            DELETE FROM sessions
-            WHERE token_hash = %s
-            """,
-            (token_hash,)
-        )
-
-    return {"message": "Logged out successfully"}
-
-
-# --------------------------------------------------
-# HEALTH CHECK
-# --------------------------------------------------
 
 @app.get("/")
 def home():
-    return {
-        "message": "PlantCare AI API is running",
-        "database": "PostgreSQL"
-    }
+    return {"message": "PlantCare AI backend is running"}
 
 
-# --------------------------------------------------
-# PLANT DISEASE PREDICTION
-# --------------------------------------------------
-
+# predict the disease from an uploaded leaf image
 @app.post("/predict")
 async def predict(file: UploadFile = File(...)):
+    if file.content_type not in ["image/jpeg", "image/png", "image/webp"]:
+        raise HTTPException(status_code=400, detail="Invalid image format")
 
-    allowed_types = {
-        "image/jpeg": ".jpg",
-        "image/png": ".png",
-        "image/webp": ".webp"
-    }
+    content = await file.read()
 
-    if file.content_type not in allowed_types:
-        raise HTTPException(
-            status_code=400,
-            detail="Only JPG, PNG and WEBP images are allowed"
-        )
+    if not content or len(content) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Invalid image or size above 10 MB")
 
-    image_bytes = await file.read()
+    suffix = Path(file.filename or "leaf.jpg").suffix.lower()
+    if suffix not in [".jpg", ".jpeg", ".png", ".webp"]:
+        suffix = ".jpg"
 
-    if not image_bytes:
-        raise HTTPException(
-            status_code=400,
-            detail="Uploaded image is empty"
-        )
-
-    if len(image_bytes) > 10 * 1024 * 1024:
-        raise HTTPException(
-            status_code=413,
-            detail="Image size must be less than 10 MB"
-        )
-
-    suffix = allowed_types[file.content_type]
     temp_path = None
 
     try:
-        with tempfile.NamedTemporaryFile(
-            delete=False,
-            suffix=suffix
-        ) as temp_file:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as temp:
+            temp.write(content)
+            temp_path = temp.name
 
-            temp_file.write(image_bytes)
-            temp_path = temp_file.name
-
-        result = predict_image(temp_path)
-
-        return result
-
-    except HTTPException:
-        raise
+        return predict_image(temp_path)
 
     except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Prediction failed: {str(error)}"
-        )
+        raise HTTPException(status_code=500, detail=str(error))
 
     finally:
         if temp_path and os.path.exists(temp_path):

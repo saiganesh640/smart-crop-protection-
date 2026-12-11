@@ -10,6 +10,7 @@ DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "models" / "plant_disease_model.pth"
 
+# load the saved model details
 checkpoint = torch.load(
     MODEL_PATH,
     map_location=DEVICE,
@@ -18,7 +19,7 @@ checkpoint = torch.load(
 
 classes = checkpoint["classes"]
 
-# Load the same DINOv2 backbone used during training.
+# load the dinov2 backbone
 backbone = torch.hub.load(
     "facebookresearch/dinov2",
     checkpoint["backbone_name"]
@@ -26,7 +27,7 @@ backbone = torch.hub.load(
 
 backbone.eval()
 
-# Match the original nn.Sequential classifier architecture exactly.
+# create the classifier with the same layers used during training
 classifier = nn.Sequential(
     nn.Linear(384, 512),
     nn.ReLU(),
@@ -37,6 +38,7 @@ classifier = nn.Sequential(
 classifier.load_state_dict(checkpoint["classifier_state_dict"])
 classifier.eval()
 
+# resize and normalize images before prediction
 transform = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.ToTensor(),

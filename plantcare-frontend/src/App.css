@@ -1,6 +1,7 @@
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
+/* this sets the default font and colors for the website */
 :root {
   font-family: 'DM Sans', sans-serif;
   color: #183b2a;
@@ -9,35 +10,41 @@
   text-rendering: optimizeLegibility;
 }
 
+/* this removes default spacing from all elements */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+/* this makes scrolling smooth */
 html {
   scroll-behavior: smooth;
 }
 
+/* this prevents the page from becoming narrower than 320px */
 body {
   min-width: 320px;
 }
 
+/* this uses the same font for buttons and inputs */
 button, input {
   font: inherit;
 }
 
+/* this removes underlines from links */
 a {
   text-decoration: none;
   color: inherit;
 }
 
+/* this controls the main application container */
 .app {
   width: 100%;
   overflow: hidden;
 }
 
-/* NAVBAR */
+/* navbar section */
 
 .navbar {
   height: 78px;
@@ -49,6 +56,7 @@ a {
   border-bottom: 1px solid #e9eee8;
 }
 
+/* this controls the plantcare logo */
 .logo {
   display: flex;
   align-items: center;
@@ -58,10 +66,12 @@ a {
   font-weight: 800;
 }
 
+/* this controls the logo icon size */
 .logo-icon {
   font-size: 27px;
 }
 
+/* this arranges the navigation links */
 .navbar nav {
   display: flex;
   gap: 35px;
@@ -70,10 +80,12 @@ a {
   font-weight: 600;
 }
 
+/* this changes navigation link color when hovered */
 .navbar nav a:hover {
   color: #27834c;
 }
 
+/* this controls the navigation and primary buttons */
 .nav-button,
 .primary-button {
   background: #247b46;
@@ -85,6 +97,7 @@ a {
   transition: 0.2s;
 }
 
+/* this adds a hover effect to the buttons */
 .nav-button:hover,
 .primary-button:hover,
 .predict-button:hover:not(:disabled) {
@@ -92,7 +105,7 @@ a {
   transform: translateY(-2px);
 }
 
-/* HERO */
+/* hero section */
 
 .hero {
   min-height: 490px;
@@ -104,10 +117,12 @@ a {
   background: linear-gradient(120deg, #f0f8ef, #e3f1e4);
 }
 
+/* this controls the hero text area */
 .hero-content {
   max-width: 570px;
 }
 
+/* this controls the small heading above the main title */
 .eyebrow {
   color: #27834c;
   font-size: 11px;
@@ -115,6 +130,7 @@ a {
   letter-spacing: 2px;
 }
 
+/* this controls the main hero heading */
 .hero h1 {
   margin: 20px 0;
   font-family: 'Manrope', sans-serif;
@@ -124,10 +140,12 @@ a {
   color: #183b2a;
 }
 
+/* this highlights text inside the hero heading */
 .hero h1 span {
   color: #28834c;
 }
 
+/* this controls the hero description */
 .hero-content p {
   max-width: 480px;
   color: #637568;
@@ -136,10 +154,12 @@ a {
   margin-bottom: 32px;
 }
 
+/* this makes the primary button behave like a link */
 .primary-button {
   display: inline-block;
 }
 
+/* this creates the large circular plant background */
 .hero-visual {
   width: 330px;
   height: 330px;
@@ -152,6 +172,7 @@ a {
   position: relative;
 }
 
+/* this creates the white circle inside the plant background */
 .plant-circle {
   width: 245px;
   height: 245px;
@@ -163,10 +184,12 @@ a {
   box-shadow: 0 20px 50px #244e2b18;
 }
 
+/* this controls the plant emoji size */
 .plant-circle span {
   font-size: 115px;
 }
 
+/* this creates the small floating information card */
 .floating-card {
   position: absolute;
   bottom: 35px;
@@ -179,18 +202,20 @@ a {
   font-size: 13px;
 }
 
+/* this highlights text inside the floating card */
 .floating-card span {
   color: #27834c;
   margin-right: 7px;
 }
 
-/* DETECTION SECTION */
+/* disease detection section */
 
 .detect-section {
   padding: 85px 20px;
   text-align: center;
 }
 
+/* this controls the section and about headings */
 .section-heading h2,
 .about-section h2 {
   font-family: 'Manrope', sans-serif;
@@ -199,6 +224,7 @@ a {
   color: #183b2a;
 }
 
+/* this controls the section descriptions */
 .section-heading p,
 .about-section p {
   color: #718075;
@@ -206,6 +232,7 @@ a {
   font-size: 15px;
 }
 
+/* this creates the white image upload card */
 .upload-card {
   max-width: 650px;
   margin: 40px auto 0;
@@ -216,6 +243,7 @@ a {
   box-shadow: 0 12px 40px #183b2a0c;
 }
 
+/* this creates the dashed image upload area */
 .upload-area {
   min-height: 260px;
   padding: 25px;
@@ -229,26 +257,31 @@ a {
   gap: 13px;
 }
 
+/* this controls the upload emoji size */
 .upload-icon {
   font-size: 42px;
   margin-bottom: 5px;
 }
 
+/* this controls the upload heading */
 .upload-placeholder h3 {
   font-family: 'Manrope', sans-serif;
   font-size: 20px;
 }
 
+/* this controls the upload description */
 .upload-placeholder p {
   color: #65776a;
   margin: 8px 0;
 }
 
+/* this controls the supported file information */
 .upload-placeholder span {
   font-size: 12px;
   color: #89968c;
 }
 
+/* this controls the selected image preview */
 .preview-image {
   width: 100%;
   max-width: 300px;
@@ -257,6 +290,7 @@ a {
   border-radius: 10px;
 }
 
+/* this controls the choose image button */
 .upload-button {
   display: inline-block;
   margin-top: 5px;
@@ -270,10 +304,12 @@ a {
   transition: 0.2s;
 }
 
+/* this changes the upload button background on hover */
 .upload-button:hover {
   background: #d4e9d6;
 }
 
+/* this displays the selected file name */
 .file-name {
   margin-top: 13px;
   font-size: 12px;
@@ -281,6 +317,7 @@ a {
   overflow-wrap: anywhere;
 }
 
+/* this arranges the prediction and reset buttons */
 .action-buttons {
   display: flex;
   justify-content: center;
@@ -288,6 +325,7 @@ a {
   margin-top: 25px;
 }
 
+/* this sets the common styles for action buttons */
 .predict-button,
 .reset-button {
   border: none;
@@ -298,26 +336,30 @@ a {
   transition: 0.2s;
 }
 
+/* this controls the prediction button */
 .predict-button {
   background: #247b46;
   color: white;
 }
 
+/* this changes the prediction button when disabled */
 .predict-button:disabled {
   background: #a9c5ae;
   cursor: not-allowed;
 }
 
+/* this controls the reset button */
 .reset-button {
   background: #edf2ed;
   color: #47604d;
 }
 
+/* this changes the reset button when hovered */
 .reset-button:hover {
   background: #dfe9df;
 }
 
-/* RESULT */
+/* prediction result section */
 
 .result-card {
   margin-top: 30px;
@@ -328,6 +370,7 @@ a {
   text-align: left;
 }
 
+/* this controls the small result label */
 .result-label {
   font-size: 11px;
   letter-spacing: 1.5px;
@@ -335,12 +378,14 @@ a {
   font-weight: 800;
 }
 
+/* this controls the result heading */
 .result-card h3 {
   font-size: 21px;
   margin: 10px 0 22px;
   color: #183b2a;
 }
 
+/* this arranges each result information row */
 .result-row {
   display: flex;
   justify-content: space-between;
@@ -350,15 +395,18 @@ a {
   font-size: 14px;
 }
 
+/* this controls the labels in result rows */
 .result-row span {
   color: #68796c;
 }
 
+/* this controls the result values */
 .result-row strong {
   text-align: right;
   overflow-wrap: anywhere;
 }
 
+/* this arranges the confidence heading */
 .confidence-heading {
   display: flex;
   justify-content: space-between;
@@ -366,10 +414,12 @@ a {
   font-size: 14px;
 }
 
+/* this controls the confidence description */
 .confidence-heading span {
   color: #68796c;
 }
 
+/* this creates the background of the confidence bar */
 .confidence-track {
   height: 10px;
   width: 100%;
@@ -378,6 +428,7 @@ a {
   overflow: hidden;
 }
 
+/* this displays the filled confidence percentage */
 .confidence-fill {
   height: 100%;
   background: #27834c;
@@ -385,21 +436,24 @@ a {
   transition: width 0.4s;
 }
 
+/* this sets the spacing for error and loading messages */
 .error-message,
 .loading-message {
   margin-top: 20px;
   font-size: 14px;
 }
 
+/* this displays error messages in red */
 .error-message {
   color: #c0392b;
 }
 
+/* this displays loading messages in green */
 .loading-message {
   color: #247b46;
 }
 
-/* ABOUT */
+/* about section */
 
 .about-section {
   padding: 75px 20px;
@@ -407,12 +461,13 @@ a {
   background: #edf5ec;
 }
 
+/* this limits the width of the about description */
 .about-section p {
   max-width: 600px;
   margin: 0 auto;
 }
 
-/* FOOTER */
+/* footer section */
 
 .footer {
   min-height: 100px;
@@ -424,51 +479,62 @@ a {
   color: white;
 }
 
+/* this controls the footer description */
 .footer p {
   color: #c4d5c8;
   font-size: 13px;
 }
 
-/* RESPONSIVE */
+/* responsive design for smaller screens */
 
 @media (max-width: 768px) {
+
+  /* this reduces the navbar spacing */
   .navbar {
     padding: 0 5%;
   }
 
+  /* this hides the navigation links on smaller screens */
   .navbar nav {
     display: none;
   }
 
+  /* this stacks the hero content vertically */
   .hero {
     padding: 65px 7%;
     flex-direction: column;
     text-align: center;
   }
 
+  /* this centers the hero description */
   .hero-content p {
     margin-left: auto;
     margin-right: auto;
   }
 
+  /* this reduces the plant background size */
   .hero-visual {
     width: 260px;
     height: 260px;
   }
 
+  /* this reduces the inner plant circle */
   .plant-circle {
     width: 190px;
     height: 190px;
   }
 
+  /* this reduces the plant emoji size */
   .plant-circle span {
     font-size: 85px;
   }
 
+  /* this moves the floating card closer to the circle */
   .floating-card {
     right: -5px;
   }
 
+  /* this stacks the footer content vertically */
   .footer {
     flex-direction: column;
     gap: 15px;
@@ -477,33 +543,41 @@ a {
 }
 
 @media (max-width: 480px) {
+
+  /* this makes the navigation button smaller */
   .nav-button {
     padding: 10px 13px;
     font-size: 12px;
   }
 
+  /* this reduces the logo text size */
   .logo {
     font-size: 17px;
   }
 
+  /* this reduces the section heading size */
   .section-heading h2,
   .about-section h2 {
     font-size: 27px;
   }
 
+  /* this reduces the upload card padding */
   .upload-card {
     padding: 17px;
   }
 
+  /* this stacks the action buttons vertically */
   .action-buttons {
     flex-direction: column;
   }
 
+  /* this stacks result information vertically */
   .result-row {
     flex-direction: column;
     gap: 5px;
   }
 
+  /* this aligns result values to the left */
   .result-row strong {
     text-align: left;
   }
