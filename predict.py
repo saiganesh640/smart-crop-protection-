@@ -22,7 +22,8 @@ classes = checkpoint["classes"]
 # load the dinov2 backbone
 backbone = torch.hub.load(
     "facebookresearch/dinov2",
-    checkpoint["backbone_name"]
+    checkpoint["backbone_name"],
+    skip_validation=True
 ).to(DEVICE)
 
 backbone.eval()
