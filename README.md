@@ -2,6 +2,8 @@
 
 An ML-based plant disease detection system that uses the **DINOv2 (ViT-S/14) model** with an MLP classifier to identify plant diseases from leaf images. The application provides disease predictions and confidence scores through a web interface.
 
+live link : https://plantcare-frontend-rho.vercel.app
+
 ## Project Features
 
 - Upload plant leaf images for disease detection
