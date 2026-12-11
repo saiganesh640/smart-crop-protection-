@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/auth/:path*",
+      "destination": "https://smart-crop-protection-production.up.railway.app/auth/:path*"
+    },
+    {
+      "source": "/predict",
+      "destination": "https://smart-crop-protection-production.up.railway.app/predict"
+    }
+  ]
+}
